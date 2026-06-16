@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPK Bantuan Siswa Tidak Mampu Metode SAW</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --sidebar-w: 260px; }
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    h1,h2,h3,.display { font-family: 'Space Grotesk', sans-serif; }
+    body { background: #f0f4ff; margin: 0; }
+
+    #sidebar {
+      width: var(--sidebar-w);
+      background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 100%);
+      position: fixed; top: 0; left: 0; height: 100vh; z-index: 50;
+      display: flex; flex-direction: column;
+      transform: translateX(-100%);
+      transition: transform 0.25s cubic-bezier(.4,0,.2,1);
+    }
+    #sidebar.open { transform: translateX(0); }
+    @media (min-width: 1024px) {
+      #sidebar { transform: translateX(0); }
+      #app-body { margin-left: var(--sidebar-w); }
+    }
+
+    .nav-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; border-radius: 10px;
+      color: rgba(255,255,255,0.6); font-size: 13.5px; font-weight: 500;
+      cursor: pointer; transition: all 0.18s; border: none; background: none;
+      width: 100%; text-align: left;
+    }
+    .nav-link:hover { background: rgba(255,255,255,0.1); color: white; }
+    .nav-link.active {
+      background: rgba(255,255,255,0.15); color: white;
+      border-left: 3px solid #f59e0b; padding-left: 13px;
+    }
+    .nav-link.active svg { color: #f59e0b; }
+
+    .card {
+      background: white; border-radius: 16px;
+      border: 1px solid rgba(0,0,0,0.06);
+      box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+    }
+    .card-hover { transition: transform 0.2s, box-shadow 0.2s; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(29,78,216,0.10); }
+
+    .stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white; border: none; border-radius: 10px;
+      padding: 9px 20px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.18s;
+      box-shadow: 0 2px 8px rgba(29,78,216,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(29,78,216,0.4); }
+    .btn-ghost {
+      background: white; color: #374151; border: 1px solid #e5e7eb;
+      border-radius: 10px; padding: 9px 20px; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.18s;
+    }
+    .btn-ghost:hover { background: #f9fafb; }
+    .btn-danger {
+      background: #fef2f2; color: #ef4444; border: none;
+      border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .btn-edit {
+      background: #eff6ff; color: #2563eb; border: none;
+      border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .btn-warn {
+      background: #fefce8; color: #d97706; border: 1px solid #fde68a;
+      border-radius: 10px; padding: 9px 16px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    .inp {
+      width: 100%; padding: 9px 12px; border: 1.5px solid #e5e7eb;
+      border-radius: 10px; font-size: 13px; outline: none; transition: border 0.18s;
+      background: #fafafa;
+    }
+    .inp:focus { border-color: #3b82f6; background: white; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+
+    .page { animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+    .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .tbl thead tr { border-bottom: 2px solid #f1f5f9; }
+    .tbl thead th { padding: 10px 12px; text-align: left; color: #64748b; font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+    .tbl tbody tr { border-bottom: 1px solid #f8fafc; transition: background 0.1s; }
+    .tbl tbody tr:hover { background: #f8fafc; }
+    .tbl tbody td { padding: 11px 12px; color: #374151; }
+
+    .prog-bar { height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #8b5cf6); border-radius: 99px; transition: width 0.6s ease; }
+
+    .chart-wrap { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding: 0 4px; }
+    .chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+    .chart-bar { width: 100%; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #6366f1, #3b82f6); min-height: 4px; transition: height 0.6s ease; }
+    .chart-label { font-size: 10px; color: #94a3b8; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; text-align: center; }
+
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+    .badge-benefit { background: #dcfce7; color: #16a34a; }
+    .badge-cost { background: #fee2e2; color: #dc2626; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+
+    .hero-gradient { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #7c3aed 100%); }
+
+    #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 45; display: none; }
+    #overlay.show { display: block; }
+
+    .db-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #f0fdf4; border: 1px solid #bbf7d0;
+      color: #15803d; border-radius: 8px; padding: 4px 10px; font-size: 11px; font-weight: 600;
+    }
+    .db-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; animation: pulse 2s infinite; }
+    .db-dot.error { background: #ef4444; }
+    .db-dot.loading { background: #f59e0b; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+    /* Loading overlay */
+    #loadingOverlay {
+      position: fixed; inset: 0; background: white; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    }
+    .spinner {
+      width: 40px; height: 40px; border: 3px solid #e2e8f0;
+      border-top-color: #2563eb; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 640px) {
+      main { padding: 16px !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loadingOverlay">
+    <div style="width:52px;height:52px;background:linear-gradient(135deg,#1d4ed8,#7c3aed);border-radius:14px;display:flex;align-items:center;justify-content:center;">
+      <span style="color:white;font-weight:800;font-size:22px;font-family:'Space Grotesk',sans-serif;">U</span>
+    </div>
+    <div class="spinner"></div>
+    <p style="color:#64748b;font-size:13px;margin:0;">Memuat database...</p>
+  </div>
+
+  <div id="overlay" onclick="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar">
+    <div style="padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,0.08);">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:44px;height:44px;border-radius:12px;background:white;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.2);">
+          <img src="upgris.png" alt="UPGRIS" style="width:38px;height:38px;object-fit:contain;"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div style="display:none;width:38px;height:38px;align-items:center;justify-content:center;background:linear-gradient(135deg,#1d4ed8,#7c3aed);border-radius:10px;">
+            <span style="color:white;font-weight:800;font-size:16px;font-family:'Space Grotesk',sans-serif;">U</span>
+          </div>
+        </div>
+        <div>
+          <div style="color:white;font-weight:700;font-size:14px;font-family:'Space Grotesk',sans-serif;line-height:1.2;">UNIVERSITAS PGRI SEMARANG</div>
+          <div style="color:rgba(255,255,255,0.5);font-size:10.5px;margin-top:1px;">Decision Support System</div>
+        </div>
+      </div>
+    </div>
+    <nav style="padding:14px 12px;flex:1;overflow-y:auto;">
+      <div style="color:rgba(255,255,255,0.3);font-size:10px;font-weight:700;letter-spacing:0.1em;padding:0 6px 8px;text-transform:uppercase;">Menu</div>
+      <button onclick="showPage('home')"        class="nav-link active" data-page="home"><i data-lucide="home" style="width:16px;height:16px;"></i> Beranda</button>
+      <button onclick="showPage('dashboard')"   class="nav-link" data-page="dashboard"><i data-lucide="bar-chart-2" style="width:16px;height:16px;"></i> Dashboard</button>
+      <button onclick="showPage('data')"        class="nav-link" data-page="data"><i data-lucide="users" style="width:16px;height:16px;"></i> Data Siswa</button>
+      <button onclick="showPage('kriteria')"    class="nav-link" data-page="kriteria"><i data-lucide="sliders-horizontal" style="width:16px;height:16px;"></i> Kriteria & Bobot</button>
+      <button onclick="showPage('perhitungan')" class="nav-link" data-page="perhitungan"><i data-lucide="cpu" style="width:16px;height:16px;"></i> Perhitungan SAW</button>
+      <button onclick="showPage('hasil')"       class="nav-link" data-page="hasil"><i data-lucide="trophy" style="width:16px;height:16px;"></i> Hasil & Ranking</button>
+    </nav>
+    <div style="padding:12px 16px;border-top:1px solid rgba(255,255,255,0.08);">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+        <div id="sidebarDbDot" class="db-dot loading"></div>
+        <span id="sidebarDbLabel" style="color:rgba(255,255,255,0.5);font-size:10.5px;">Memuat database...</span>
+      </div>
+      <!-- Export / Import buttons -->
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <button onclick="exportData()" style="flex:1;background:rgba(59,130,246,0.15);color:rgba(147,197,253,1);border:1px solid rgba(59,130,246,0.3);border-radius:8px;padding:6px;font-size:10.5px;font-weight:600;cursor:pointer;">
+          ⬆ Export JSON
+        </button>
+        <label style="flex:1;background:rgba(34,197,94,0.15);color:rgba(134,239,172,1);border:1px solid rgba(34,197,94,0.3);border-radius:8px;padding:6px;font-size:10.5px;font-weight:600;cursor:pointer;text-align:center;">
+          ⬇ Import JSON<input type="file" accept=".json" onchange="importData(event)" style="display:none;">
+        </label>
+      </div>
+      <button onclick="dbReset()" style="width:100%;background:rgba(239,68,68,0.15);color:rgba(239,68,68,0.8);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:7px;font-size:11px;font-weight:600;cursor:pointer;">
+        🗑 Reset Semua Data
+      </button>
+    </div>
+    <div style="padding:10px 18px;border-top:1px solid rgba(255,255,255,0.08);font-size:10.5px;color:rgba(255,255,255,0.25);text-align:center;">© 2026 Farid Nur Ilham · UPGRIS</div>
+  </aside>
+
+  <!-- Main body -->
+  <div id="app-body" style="min-height:100vh;display:flex;flex-direction:column;">
+    <!-- Topbar -->
+    <header style="background:white;border-bottom:1px solid #e5e7eb;padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button onclick="toggleSidebar()" style="background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;">
+          <i data-lucide="menu" style="width:20px;height:20px;color:#374151;"></i>
+        </button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="color:#94a3b8;font-size:13px;">SPK SAW</span>
+          <span style="color:#d1d5db;">/</span>
+          <span id="pageTitle" style="font-size:13px;font-weight:600;color:#1e293b;">Beranda</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="db-badge" id="dbBadge">
+          <span id="dbBadgeDot" class="db-dot loading"></span>
+          <span id="dbIndicator">Memuat...</span>
+        </div>
+        <div style="background:linear-gradient(135deg,#eff6ff,#f0fdf4);border:1px solid #bfdbfe;border-radius:8px;padding:5px 12px;display:flex;align-items:center;gap:6px;">
+          <i data-lucide="user-circle" style="width:14px;height:14px;color:#2563eb;"></i>
+          <span style="font-size:12px;font-weight:600;color:#1e40af;">FARID NUR ILHAM</span>
+        </div>
+      </div>
+    </header>
+
+    <main style="flex:1;padding:28px;overflow-y:auto;">
+
+      <!-- ======== HOME ======== -->
+      <div id="page-home" class="page">
+        <div class="hero-gradient" style="border-radius:20px;padding:40px 36px;margin-bottom:28px;position:relative;overflow:hidden;">
+          <div style="position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.05);"></div>
+          <div style="position:relative;z-index:1;max-width:560px;">
+            <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);border-radius:99px;padding:4px 12px;font-size:11px;color:white;font-weight:600;margin-bottom:14px;">
+              <i data-lucide="sparkles" style="width:12px;height:12px;"></i> Simple Additive Weighting Method
+            </div>
+            <h1 style="color:white;font-size:28px;font-weight:800;margin:0 0 10px;line-height:1.2;">Sistem Pendukung<br>Keputusan SAW</h1>
+            <p style="color:rgba(255,255,255,0.75);font-size:14px;margin:0 0 24px;line-height:1.6;">Rekomendasi penerima bantuan siswa tidak mampu secara objektif dan transparan berbasis multi-kriteria.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button onclick="showPage('data')" class="btn-primary" style="background:white;color:#1d4ed8;box-shadow:0 2px 10px rgba(0,0,0,0.15);">
+                <i data-lucide="plus-circle" style="width:14px;height:14px;display:inline;margin-right:6px;"></i>Mulai Input Data
+              </button>
+              <button onclick="showPage('hasil')" class="btn-ghost" style="background:rgba(255,255,255,0.15);color:white;border-color:rgba(255,255,255,0.3);">Lihat Hasil</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:28px;">
+          <div class="card card-hover" style="padding:22px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+              <div class="stat-icon" style="background:#eff6ff;"><i data-lucide="target" style="width:20px;height:20px;color:#2563eb;"></i></div>
+              <span style="font-weight:700;font-size:14px;color:#0f172a;">Tujuan Sistem</span>
+            </div>
+            <ul style="margin:0;padding:0;list-style:none;">
+              <li style="display:flex;gap:8px;font-size:12.5px;color:#475569;margin-bottom:7px;"><span style="color:#22c55e;">✓</span>Seleksi penerima bantuan lebih objektif</li>
+              <li style="display:flex;gap:8px;font-size:12.5px;color:#475569;margin-bottom:7px;"><span style="color:#22c55e;">✓</span>Proses transparan & dapat dipertanggungjawabkan</li>
+              <li style="display:flex;gap:8px;font-size:12.5px;color:#475569;margin-bottom:7px;"><span style="color:#22c55e;">✓</span>Ranking berbasis banyak kriteria sekaligus</li>
+              <li style="display:flex;gap:8px;font-size:12.5px;color:#475569;"><span style="color:#22c55e;">✓</span>Mempercepat pengambilan keputusan</li>
+            </ul>
+          </div>
+          <div class="card card-hover" style="padding:22px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+              <div class="stat-icon" style="background:#fefce8;"><i data-lucide="layers" style="width:20px;height:20px;color:#d97706;"></i></div>
+              <span style="font-weight:700;font-size:14px;color:#0f172a;">Kriteria Aktif</span>
+            </div>
+            <div id="homeKriteriaList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+          <div class="card card-hover" style="padding:22px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+              <div class="stat-icon" style="background:#f0fdf4;"><i data-lucide="database" style="width:20px;height:20px;color:#16a34a;"></i></div>
+              <span style="font-weight:700;font-size:14px;color:#0f172a;">Penyimpanan Data</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span id="homeDbDot" class="db-dot"></span>
+                <span id="homeDbEngine" style="font-size:12.5px;color:#475569;">IndexedDB aktif</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="color:#22c55e;font-size:13px;">✓</span>
+                <span style="font-size:12.5px;color:#475569;">Tidak hilang saat halaman di-refresh</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="color:#22c55e;font-size:13px;">✓</span>
+                <span style="font-size:12.5px;color:#475569;">Kriteria & data siswa tersimpan permanen</span>
+              </div>
+              <div id="homeDbStat" style="margin-top:6px;padding:8px 12px;background:#f0fdf4;border-radius:8px;font-size:12px;color:#15803d;font-weight:600;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== DASHBOARD ======== -->
+      <div id="page-dashboard" class="page" style="display:none;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px;">
+          <div class="card card-hover" style="padding:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <span style="font-size:12px;color:#64748b;font-weight:600;">Jumlah Siswa</span>
+              <div class="stat-icon" style="background:#eff6ff;width:36px;height:36px;"><i data-lucide="users" style="width:16px;height:16px;color:#2563eb;"></i></div>
+            </div>
+            <p id="statSiswa" style="font-size:28px;font-weight:800;color:#0f172a;margin:0;">0</p>
+          </div>
+          <div class="card card-hover" style="padding:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <span style="font-size:12px;color:#64748b;font-weight:600;">Jumlah Kriteria</span>
+              <div class="stat-icon" style="background:#f0fdf4;width:36px;height:36px;"><i data-lucide="sliders-horizontal" style="width:16px;height:16px;color:#16a34a;"></i></div>
+            </div>
+            <p id="statKriteria" style="font-size:28px;font-weight:800;color:#0f172a;margin:0;">5</p>
+          </div>
+          <div class="card card-hover" style="padding:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <span style="font-size:12px;color:#64748b;font-weight:600;">Metode</span>
+              <div class="stat-icon" style="background:#faf5ff;width:36px;height:36px;"><i data-lucide="cpu" style="width:16px;height:16px;color:#7c3aed;"></i></div>
+            </div>
+            <p style="font-size:28px;font-weight:800;color:#0f172a;margin:0;">SAW</p>
+          </div>
+          <div class="card card-hover" style="padding:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <span style="font-size:12px;color:#64748b;font-weight:600;">Ranking #1</span>
+              <div class="stat-icon" style="background:#fefce8;width:36px;height:36px;"><i data-lucide="trophy" style="width:16px;height:16px;color:#d97706;"></i></div>
+            </div>
+            <p id="statBest" style="font-size:15px;font-weight:700;color:#0f172a;margin:0;">-</p>
+          </div>
+        </div>
+        <div id="dashHighlight" class="hero-gradient" style="border-radius:16px;padding:22px 28px;margin-bottom:24px;display:none;">
+          <div style="display:flex;align-items:center;gap:16px;">
+            <div style="width:52px;height:52px;background:rgba(255,255,255,0.2);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;">🏆</div>
+            <div>
+              <p style="color:rgba(255,255,255,0.7);font-size:12px;margin:0 0 3px;">Rekomendasi Utama — Ranking #1</p>
+              <p id="dashBestName" style="color:white;font-size:20px;font-weight:800;margin:0;font-family:'Space Grotesk',sans-serif;"></p>
+              <p id="dashBestScore" style="color:rgba(255,255,255,0.7);font-size:12px;margin:4px 0 0;"></p>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div class="card" style="padding:22px;">
+            <h3 style="font-size:14px;font-weight:700;color:#0f172a;margin:0 0 16px;">Tabel Ranking</h3>
+            <table class="tbl"><thead><tr><th>#</th><th>Nama Siswa</th><th>Nilai Vi</th></tr></thead>
+            <tbody id="dashRankTable"></tbody></table>
+          </div>
+          <div class="card" style="padding:22px;">
+            <h3 style="font-size:14px;font-weight:700;color:#0f172a;margin:0 0 16px;">Grafik Nilai Preferensi</h3>
+            <div id="dashChart" class="chart-wrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== DATA SISWA ======== -->
+      <div id="page-data" class="page" style="display:none;">
+        <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start;">
+          <div class="card" style="padding:22px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+              <h3 style="font-size:15px;font-weight:700;color:#0f172a;margin:0;">Data Alternatif Siswa</h3>
+              <span id="siswaCount" style="font-size:12px;color:#64748b;background:#f1f5f9;padding:3px 10px;border-radius:99px;">0 siswa</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="tbl" id="dataSiswaTableEl">
+                <thead><tr id="dataSiswaThead"></tr></thead>
+                <tbody id="dataSiswaTable"></tbody>
+              </table>
+            </div>
+            <div id="emptyDataMsg" style="text-align:center;color:#94a3b8;font-size:13px;padding:32px 0;display:none;">
+              <i data-lucide="inbox" style="width:32px;height:32px;margin:0 auto 8px;display:block;opacity:0.4;"></i>
+              Belum ada data. Tambahkan melalui form di samping.
+            </div>
+          </div>
+          <div class="card" style="padding:22px;position:sticky;top:72px;">
+            <h3 id="formTitle" style="font-size:14px;font-weight:700;color:#0f172a;margin:0 0 16px;">Tambah Data Siswa</h3>
+            <form id="formSiswa">
+              <div style="margin-bottom:12px;">
+                <label style="font-size:11px;font-weight:600;color:#64748b;display:block;margin-bottom:5px;">Nama Siswa</label>
+                <input type="text" id="fNama" class="inp" placeholder="Masukkan nama lengkap" required>
+              </div>
+              <div id="dynamicFormFields"></div>
+              <input type="hidden" id="fEditIdx" value="-1">
+              <div style="display:flex;gap:8px;margin-top:14px;">
+                <button type="submit" class="btn-primary" style="flex:1;">Simpan</button>
+                <button type="button" onclick="cancelEdit()" class="btn-ghost">Batal</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== KRITERIA ======== -->
+      <div id="page-kriteria" class="page" style="display:none;">
+        <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start;">
+          <div class="card" style="padding:22px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+              <div>
+                <h3 style="font-size:15px;font-weight:700;color:#0f172a;margin:0 0 3px;">Kriteria & Bobot Penilaian</h3>
+                <p style="font-size:12px;color:#64748b;margin:0;">Total bobot ideal = 1.00</p>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:11px;color:#64748b;margin-bottom:2px;">Total Bobot</div>
+                <div id="totalBobotDisplay" style="font-size:22px;font-weight:800;color:#2563eb;font-family:'Space Grotesk',sans-serif;">1.00</div>
+              </div>
+            </div>
+            <table class="tbl">
+              <thead><tr><th>Kode</th><th>Nama Kriteria</th><th>Tipe</th><th>Bobot</th><th>Aksi</th></tr></thead>
+              <tbody id="kriteriaTableBody"></tbody>
+            </table>
+            <div style="margin-top:16px;padding-top:16px;border-top:1px solid #f1f5f9;display:flex;gap:8px;align-items:center;">
+              <button onclick="saveBobot()" class="btn-primary" style="flex:1;">
+                <i data-lucide="save" style="width:13px;height:13px;display:inline;margin-right:5px;"></i>Simpan Semua Bobot
+              </button>
+              <div id="bobotStatus" style="font-size:11px;color:#16a34a;display:none;">✓ Tersimpan</div>
+            </div>
+          </div>
+          <div class="card" style="padding:22px;position:sticky;top:72px;">
+            <h3 style="font-size:14px;font-weight:700;color:#0f172a;margin:0 0 16px;">Tambah Kriteria Baru</h3>
+            <div style="margin-bottom:12px;">
+              <label style="font-size:11px;font-weight:600;color:#64748b;display:block;margin-bottom:5px;">Nama Kriteria</label>
+              <input type="text" id="kNama" class="inp" placeholder="Contoh: Jarak Rumah">
+            </div>
+            <div style="margin-bottom:12px;">
+              <label style="font-size:11px;font-weight:600;color:#64748b;display:block;margin-bottom:5px;">Tipe Kriteria</label>
+              <select id="kTipe" class="inp">
+                <option value="benefit">Benefit (semakin besar semakin baik)</option>
+                <option value="cost">Cost (semakin kecil semakin baik)</option>
+              </select>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label style="font-size:11px;font-weight:600;color:#64748b;display:block;margin-bottom:5px;">Bobot Awal (0–1)</label>
+              <input type="number" id="kBobot" class="inp" step="0.05" min="0" max="1" value="0.10">
+            </div>
+            <div style="margin-bottom:16px;">
+              <label style="font-size:11px;font-weight:600;color:#64748b;display:block;margin-bottom:5px;">Range Nilai</label>
+              <div style="display:flex;gap:8px;">
+                <input type="number" id="kMin" class="inp" placeholder="Min" value="1" style="width:50%;">
+                <input type="number" id="kMax" class="inp" placeholder="Max" value="5" style="width:50%;">
+              </div>
+            </div>
+            <button onclick="addKriteria()" class="btn-primary" style="width:100%;">
+              <i data-lucide="plus" style="width:14px;height:14px;display:inline;margin-right:5px;"></i>Tambah Kriteria
+            </button>
+            <p style="font-size:11px;color:#94a3b8;margin:14px 0 0;">⚠️ Menghapus kriteria akan menghapus nilai siswa untuk kriteria tersebut.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== PERHITUNGAN ======== -->
+      <div id="page-perhitungan" class="page" style="display:none;">
+        <div id="calcEmpty" class="card" style="padding:60px;text-align:center;color:#94a3b8;display:none;">
+          <i data-lucide="calculator" style="width:40px;height:40px;margin:0 auto 12px;display:block;opacity:0.4;"></i>
+          <p style="font-size:14px;margin:0;">Tambahkan data siswa terlebih dahulu.</p>
+        </div>
+        <div id="calcContent" style="display:none;flex-direction:column;gap:20px;">
+          <div class="card" style="padding:22px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+              <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;">1</div>
+              <div><h3 style="font-size:14px;font-weight:700;color:#0f172a;margin:0;">Matriks Keputusan</h3><p style="font-size:11px;color:#64748b;margin:0;">Data asli dari setiap alternatif</p></div>
+            </div>
+            <div style="overflow-x:auto;"><table class="tbl"><thead><tr id="step1HeadRow"></tr></thead><tbody id="matriksTable"></tbody></table></div>
+          </div>
+          <div class="card" style="padding:22px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+              <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;">2</div>
+              <div><h3 style="font-size:14px;font-weight:700;color:#0f172a;margin:0;">Normalisasi Matriks</h3><p style="font-size:11px;color:#64748b;margin:0;">Benefit: nilai/max — Cost: min/nilai</p></div>
+            </div>
+            <div style="overflow-x:auto;"><table class="tbl"><thead><tr id="step2HeadRow"></tr></thead><tbody id="normTable"></tbody></table></div>
+          </div>
+          <div class="card" style="padding:22px;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+              <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;">3</div>
+              <div><h3 style="font-size:14px;font-weight:700;color:#0f172a;margin:0;">Hasil Perhitungan SAW</h3><p style="font-size:11px;color:#64748b;margin:0;">Vi = Σ Wj × Rij</p></div>
+            </div>
+            <div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>Alternatif</th><th>Detail Perhitungan</th><th>Nilai Vi</th></tr></thead><tbody id="sawTable"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== HASIL ======== -->
+      <div id="page-hasil" class="page" style="display:none;">
+        <div id="hasilEmpty" class="card" style="padding:60px;text-align:center;color:#94a3b8;display:none;">
+          <i data-lucide="trophy" style="width:40px;height:40px;margin:0 auto 12px;display:block;opacity:0.4;"></i>
+          <p style="font-size:14px;margin:0;">Belum ada hasil. Tambahkan data siswa terlebih dahulu.</p>
+        </div>
+        <div id="hasilContent" style="display:none;">
+          <div id="hasilBadges" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px;"></div>
+          <div class="card" style="padding:22px;">
+            <h3 style="font-size:15px;font-weight:700;color:#0f172a;margin:0 0 16px;">Ranking Akhir Seluruh Siswa</h3>
+            <div style="overflow-x:auto;">
+              <table class="tbl">
+                <thead><tr><th>Ranking</th><th>Nama Siswa</th><th>Nilai Vi</th><th>Progress</th><th>Status</th></tr></thead>
+                <tbody id="hasilTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+  // ==================== INDEXEDDB ENGINE ====================
+  const DB_NAME    = 'spksaw_db';
+  const DB_VERSION = 1;
+  const STORE_KV   = 'keyval'; // simple key-value store
+
+  let _db = null;
+  let _dbEngine = 'none'; // 'indexeddb' | 'localstorage' | 'memory'
+
+  const DEFAULT_KRITERIA = [
+    { kode:'C1', nama:'Gaji Orang Tua',    tipe:'benefit', bobot:0.30, min:1, max:5 },
+    { kode:'C2', nama:'Jumlah Tanggungan', tipe:'benefit', bobot:0.20, min:1, max:5 },
+    { kode:'C3', nama:'Nilai Rapor',       tipe:'benefit', bobot:0.20, min:1, max:100 },
+    { kode:'C4', nama:'Kepribadian',       tipe:'benefit', bobot:0.15, min:1, max:5 },
+    { kode:'C5', nama:'Prestasi',          tipe:'benefit', bobot:0.15, min:1, max:5 },
+  ];
+
+  let siswa    = [];
+  let kriteria = [];
+
+  // --- Open IndexedDB ---
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) { reject(new Error('No IndexedDB')); return; }
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_KV)) {
+          db.createObjectStore(STORE_KV);
+        }
+      };
+      req.onsuccess = e => resolve(e.target.result);
+      req.onerror   = e => reject(e.target.error);
+    });
+  }
+
+  function idbGet(key) {
+    return new Promise((resolve, reject) => {
+      const tx = _db.transaction(STORE_KV, 'readonly');
+      const req = tx.objectStore(STORE_KV).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror   = () => reject(req.error);
+    });
+  }
+
+  function idbSet(key, val) {
+    return new Promise((resolve, reject) => {
+      const tx = _db.transaction(STORE_KV, 'readwrite');
+      const req = tx.objectStore(STORE_KV).put(val, key);
+      req.onsuccess = () => resolve();
+      req.onerror   = () => reject(req.error);
+    });
+  }
+
+  function idbDel(key) {
+    return new Promise((resolve, reject) => {
+      const tx = _db.transaction(STORE_KV, 'readwrite');
+      const req = tx.objectStore(STORE_KV).delete(key);
+      req.onsuccess = () => resolve();
+      req.onerror   = () => reject(req.error);
+    });
+  }
+
+  // --- Unified async get/set with fallback ---
+  async function storageGet(key) {
+    if (_dbEngine === 'indexeddb') {
+      return await idbGet(key);
+    } else if (_dbEngine === 'localstorage') {
+      const v = localStorage.getItem('spksaw_' + key);
+      return v ? JSON.parse(v) : undefined;
+    }
+    return undefined; // memory fallback has no persistence
+  }
+
+  async function storageSet(key, val) {
+    if (_dbEngine === 'indexeddb') {
+      await idbSet(key, val);
+    } else if (_dbEngine === 'localstorage') {
+      localStorage.setItem('spksaw_' + key, JSON.stringify(val));
+    }
+    // memory: no-op (data lives in JS vars)
+  }
+
+  async function storageDel(key) {
+    if (_dbEngine === 'indexeddb') {
+      await idbDel(key);
+    } else if (_dbEngine === 'localstorage') {
+      localStorage.removeItem('spksaw_' + key);
+    }
+  }
+
+  // --- Initialize DB and load data ---
+  async function dbInit() {
+    // 1. Try IndexedDB
+    try {
+      _db = await openDB();
+      _dbEngine = 'indexeddb';
+    } catch(e) {
+      // 2. Fallback to localStorage
+      try {
+        localStorage.setItem('_test', '1');
+        localStorage.removeItem('_test');
+        _dbEngine = 'localstorage';
+      } catch(e2) {
+        // 3. Memory only
+        _dbEngine = 'memory';
+      }
+    }
+    await dbLoad();
+    updateDbUI();
+    hideLoadingScreen();
+  }
+
+  async function dbLoad() {
+    try {
+      const rs = await storageGet('siswa');
+      const rk = await storageGet('kriteria');
+      siswa    = rs || [];
+      kriteria = rk || JSON.parse(JSON.stringify(DEFAULT_KRITERIA));
+    } catch(e) {
+      siswa    = [];
+      kriteria = JSON.parse(JSON.stringify(DEFAULT_KRITERIA));
+    }
+  }
+
+  async function dbSave() {
+    try {
+      await storageSet('siswa',    siswa);
+      await storageSet('kriteria', kriteria);
+      flashSaved();
+    } catch(e) {
+      showToast('Gagal menyimpan data! ' + e.message, 'error');
+    }
+  }
+
+  async function dbReset() {
+    if (!confirm('Hapus SEMUA data siswa dan reset kriteria ke default?\nTindakan ini tidak dapat dibatalkan.')) return;
+    await storageDel('siswa');
+    await storageDel('kriteria');
+    await dbLoad();
+    renderDynamicFormFields();
+    renderDataTable();
+    renderHomeKriteria();
+    updateHomeDbStat();
+    showToast('Semua data berhasil direset.', 'warn');
+    lucide.createIcons();
+  }
+
+  function flashSaved() {
+    const el = document.getElementById('dbIndicator');
+    const dot = document.getElementById('dbBadgeDot');
+    if (el)  { el.textContent = 'Tersimpan ✓'; setTimeout(() => el.textContent = 'Tersimpan', 1500); }
+    if (dot) { dot.style.background = '#22c55e'; }
+  }
+
+  function updateDbUI() {
+    const labels = {
+      indexeddb:   'IndexedDB aktif',
+      localstorage:'localStorage aktif',
+      memory:      'Mode memori (tidak permanen)',
+    };
+    const dot = document.getElementById('sidebarDbDot');
+    const lbl = document.getElementById('sidebarDbLabel');
+    const bdot = document.getElementById('dbBadgeDot');
+    const bind = document.getElementById('dbIndicator');
+    const hdot = document.getElementById('homeDbDot');
+    const heng = document.getElementById('homeDbEngine');
+
+    if (dot)  dot.className  = 'db-dot' + (_dbEngine==='memory'?' error':'');
+    if (lbl)  lbl.textContent = labels[_dbEngine] || _dbEngine;
+    if (bdot) bdot.className = 'db-dot' + (_dbEngine==='memory'?' error':'');
+    if (bind) bind.textContent = _dbEngine === 'memory' ? 'Mode Memori' : 'Tersimpan';
+    if (hdot) hdot.className = 'db-dot' + (_dbEngine==='memory'?' error':'');
+    if (heng) heng.textContent = labels[_dbEngine] || _dbEngine;
+  }
+
+  function hideLoadingScreen() {
+    const lo = document.getElementById('loadingOverlay');
+    if (lo) { lo.style.opacity='0'; lo.style.transition='opacity .3s'; setTimeout(()=>lo.remove(),300); }
+  }
+
+  // ==================== EXPORT / IMPORT ====================
+  function exportData() {
+    const payload = { siswa, kriteria, exportedAt: new Date().toISOString(), version: 1 };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'spksaw_backup_' + Date.now() + '.json';
+    a.click(); URL.revokeObjectURL(url);
+    showToast('Data berhasil diekspor!');
+  }
+
+  async function importData(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const payload = JSON.parse(text);
+      if (!payload.siswa || !payload.kriteria) throw new Error('Format file tidak valid');
+      if (!confirm(`Import ${payload.siswa.length} siswa dan ${payload.kriteria.length} kriteria?\nData yang ada akan ditimpa.`)) return;
+      siswa    = payload.siswa;
+      kriteria = payload.kriteria;
+      await dbSave();
+      renderDynamicFormFields();
+      renderHomeKriteria();
+      updateHomeDbStat();
+      showToast(`Import berhasil: ${siswa.length} siswa, ${kriteria.length} kriteria`);
+      lucide.createIcons();
+    } catch(err) {
+      showToast('Gagal import: ' + err.message, 'error');
+    }
+    e.target.value = ''; // reset input
+  }
+
+  // ==================== TOAST ====================
+  function showToast(msg, type='success') {
+    const col = { success:'#16a34a', warn:'#d97706', error:'#dc2626' };
+    const ico = { success:'✓', warn:'⚠', error:'✕' };
+    const t = document.createElement('div');
+    t.style.cssText = `position:fixed;bottom:24px;right:24px;z-index:9999;background:${col[type]};
+      color:white;padding:12px 18px;border-radius:12px;font-size:13px;font-weight:600;
+      box-shadow:0 4px 20px rgba(0,0,0,0.2);display:flex;align-items:center;gap:8px;
+      animation:slideUp .25s ease;`;
+    t.innerHTML = `<span>${ico[type]}</span><span>${msg}</span>`;
+    document.body.appendChild(t);
+    setTimeout(() => { t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),300); }, 2800);
+  }
+
+  // ==================== SIDEBAR ====================
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('show');
+  }
+
+  // ==================== NAVIGATION ====================
+  function showPage(page) {
+    document.querySelectorAll('[id^="page-"]').forEach(el => el.style.display = 'none');
+    document.getElementById('page-' + page).style.display = 'block';
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    document.querySelector(`[data-page="${page}"]`).classList.add('active');
+    closeSidebar();
+    const titles = { home:'Beranda', dashboard:'Dashboard', data:'Data Siswa', kriteria:'Kriteria & Bobot', perhitungan:'Perhitungan SAW', hasil:'Hasil & Ranking' };
+    document.getElementById('pageTitle').textContent = titles[page] || page;
+    if (page === 'home')        { renderHomeKriteria(); updateHomeDbStat(); }
+    if (page === 'dashboard')   renderDashboard();
+    if (page === 'data')        renderDataTable();
+    if (page === 'kriteria')    renderKriteriaTable();
+    if (page === 'perhitungan') renderPerhitungan();
+    if (page === 'hasil')       renderHasil();
+    lucide.createIcons();
+  }
+
+  // ==================== HOME ====================
+  function renderHomeKriteria() {
+    document.getElementById('homeKriteriaList').innerHTML = kriteria.map(k =>
+      `<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#475569;">
+        <span style="width:28px;height:22px;background:#eff6ff;color:#2563eb;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;">${k.kode}</span>
+        <span style="flex:1;">${k.nama}</span>
+        <span class="badge badge-${k.tipe}">${k.tipe==='benefit'?'B':'C'}</span>
+        <span style="font-weight:600;color:#2563eb;">${k.bobot.toFixed(2)}</span>
+      </div>`
+    ).join('');
+  }
+  function updateHomeDbStat() {
+    const el = document.getElementById('homeDbStat');
+    if (el) el.textContent = `📦 ${siswa.length} siswa · ${kriteria.length} kriteria tersimpan`;
+  }
+
+  // ==================== KRITERIA TABLE ====================
+  function renderKriteriaTable() {
+    document.getElementById('statKriteria').textContent = kriteria.length;
+    const total = kriteria.reduce((a,k) => a+k.bobot, 0);
+    document.getElementById('totalBobotDisplay').textContent = total.toFixed(2);
+    document.getElementById('totalBobotDisplay').style.color = Math.abs(total-1)<0.001 ? '#16a34a' : '#ef4444';
+    document.getElementById('kriteriaTableBody').innerHTML = kriteria.map((k,i) =>
+      `<tr>
+        <td><span style="background:#eff6ff;color:#2563eb;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;">${k.kode}</span></td>
+        <td style="font-weight:500;">${k.nama}</td>
+        <td><span class="badge badge-${k.tipe}">${k.tipe==='benefit'?'Benefit':'Cost'}</span></td>
+        <td><input type="number" value="${k.bobot}" step="0.05" min="0" max="1"
+          onchange="updateBobot(${i},this.value)"
+          style="width:72px;padding:5px 8px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:12px;outline:none;"></td>
+        <td>${kriteria.length>1
+          ? `<button onclick="removeKriteria(${i})" class="btn-danger">Hapus</button>`
+          : '<span style="font-size:11px;color:#94a3b8;">Min</span>'}</td>
+      </tr>`
+    ).join('');
+  }
+
+  function updateBobot(i, val) {
+    kriteria[i].bobot = parseFloat(val)||0;
+    const total = kriteria.reduce((a,k)=>a+k.bobot,0);
+    document.getElementById('totalBobotDisplay').textContent = total.toFixed(2);
+    document.getElementById('totalBobotDisplay').style.color = Math.abs(total-1)<0.001?'#16a34a':'#ef4444';
+  }
+
+  async function saveBobot() {
+    await dbSave();
+    const s = document.getElementById('bobotStatus');
+    s.style.display='block';
+    setTimeout(()=>s.style.display='none', 2500);
+    showToast('Bobot kriteria berhasil disimpan!');
+    renderDynamicFormFields();
+  }
+
+  async function addKriteria() {
+    const nama  = document.getElementById('kNama').value.trim();
+    const tipe  = document.getElementById('kTipe').value;
+    const bobot = parseFloat(document.getElementById('kBobot').value)||0.10;
+    const min   = parseFloat(document.getElementById('kMin').value)||1;
+    const max   = parseFloat(document.getElementById('kMax').value)||5;
+    if (!nama) { showToast('Nama kriteria tidak boleh kosong!','error'); return; }
+    const kode = 'C' + (kriteria.length+1);
+    kriteria.push({ kode, nama, tipe, bobot, min, max });
+    siswa.forEach(s => s.c.push(min));
+    document.getElementById('kNama').value = '';
+    await dbSave();
+    renderKriteriaTable();
+    renderDynamicFormFields();
+    showToast(`Kriteria ${kode} (${nama}) berhasil ditambahkan!`);
+    lucide.createIcons();
+  }
+
+  async function removeKriteria(i) {
+    if (!confirm(`Hapus kriteria "${kriteria[i].nama}"?\nData nilai siswa untuk kriteria ini juga akan dihapus.`)) return;
+    kriteria.splice(i,1);
+    siswa.forEach(s => s.c.splice(i,1));
+    kriteria.forEach((k,idx) => k.kode='C'+(idx+1));
+    await dbSave();
+    renderKriteriaTable();
+    renderDataTable();
+    renderDynamicFormFields();
+    showToast('Kriteria berhasil dihapus.','warn');
+    lucide.createIcons();
+  }
+
+  // ==================== DYNAMIC FORM FIELDS ====================
+  function renderDynamicFormFields() {
+    document.getElementById('dynamicFormFields').innerHTML = kriteria.map((k,i) =>
+      `<div style="margin-bottom:12px;">
+        <label style="font-size:11px;font-weight:600;color:#64748b;display:block;margin-bottom:5px;">
+          ${k.kode} — ${k.nama} <span style="color:#94a3b8;">(${k.min}–${k.max})</span>
+        </label>
+        <input type="number" id="fC${i}" class="inp" placeholder="${k.min}–${k.max}" min="${k.min}" max="${k.max}" step="1" required>
+      </div>`
+    ).join('');
+  }
+
+  // ==================== DATA SISWA ====================
+  function renderDataTable() {
+    const tb   = document.getElementById('dataSiswaTable');
+    const msg  = document.getElementById('emptyDataMsg');
+    const cnt  = document.getElementById('siswaCount');
+    if (cnt) cnt.textContent = siswa.length + ' siswa';
+
+    const thead = document.getElementById('dataSiswaThead');
+    thead.innerHTML = '<th>No</th><th>Nama Siswa</th>' +
+      kriteria.map(k => `<th>${k.kode}<div style="font-size:9px;font-weight:400;color:#94a3b8;">${k.nama}</div></th>`).join('') +
+      '<th>Aksi</th>';
+
+    if (siswa.length === 0) {
+      tb.innerHTML = '';
+      if (msg) msg.style.display = 'block';
+      return;
+    }
+    if (msg) msg.style.display = 'none';
+    tb.innerHTML = siswa.map((s,i) =>
+      `<tr>
+        <td style="font-weight:600;color:#64748b;">${i+1}</td>
+        <td style="font-weight:600;">${s.nama}</td>
+        ${s.c.map(v=>`<td>${v}</td>`).join('')}
+        <td><div style="display:flex;gap:5px;">
+          <button onclick="editSiswa(${i})" class="btn-edit">Edit</button>
+          <button onclick="hapusSiswa(${i})" class="btn-danger">Hapus</button>
+        </div></td>
+      </tr>`
+    ).join('');
+  }
+
+  document.getElementById('formSiswa').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const nama = document.getElementById('fNama').value.trim();
+    const c = kriteria.map((_,i) => parseFloat(document.getElementById('fC'+i).value));
+    const idx = parseInt(document.getElementById('fEditIdx').value);
+    if (idx >= 0) {
+      siswa[idx] = { nama, c };
+      showToast('Data siswa berhasil diperbarui!');
+    } else {
+      siswa.push({ nama, c });
+      showToast(`Data "${nama}" berhasil disimpan!`);
+    }
+    await dbSave();
+    this.reset();
+    document.getElementById('fEditIdx').value = '-1';
+    document.getElementById('formTitle').textContent = 'Tambah Data Siswa';
+    renderDataTable();
+  });
+
+  function editSiswa(i) {
+    const s = siswa[i];
+    document.getElementById('fNama').value = s.nama;
+    kriteria.forEach((_,j) => { const el=document.getElementById('fC'+j); if(el) el.value=s.c[j]; });
+    document.getElementById('fEditIdx').value = i;
+    document.getElementById('formTitle').textContent = 'Edit Data Siswa';
+    document.getElementById('fNama').focus();
+  }
+
+  async function hapusSiswa(i) {
+    if (!confirm(`Hapus data "${siswa[i].nama}"?`)) return;
+    const nama = siswa[i].nama;
+    siswa.splice(i,1);
+    await dbSave();
+    renderDataTable();
+    showToast(`Data "${nama}" dihapus.`,'warn');
+  }
+
+  function cancelEdit() {
+    document.getElementById('formSiswa').reset();
+    document.getElementById('fEditIdx').value='-1';
+    document.getElementById('formTitle').textContent='Tambah Data Siswa';
+  }
+
+  // ==================== SAW CALCULATION ====================
+  function calculate() {
+    if (siswa.length===0) return [];
+    const mins = kriteria.map((_,j) => Math.min(...siswa.map(s=>s.c[j])));
+    const maxs = kriteria.map((_,j) => Math.max(...siswa.map(s=>s.c[j])));
+    const norm = siswa.map(s => s.c.map((v,j) =>
+      kriteria[j].tipe==='cost' ? (maxs[j]===mins[j]?1:mins[j]/v) : (maxs[j]===0?0:v/maxs[j])
+    ));
+    const vi = norm.map(r => r.reduce((sum,v,j)=>sum+v*kriteria[j].bobot,0));
+    return siswa.map((s,i) => ({nama:s.nama,c:s.c,norm:norm[i],vi:vi[i]})).sort((a,b)=>b.vi-a.vi);
+  }
+
+  // ==================== DASHBOARD ====================
+  function renderDashboard() {
+    document.getElementById('statSiswa').textContent   = siswa.length;
+    document.getElementById('statKriteria').textContent = kriteria.length;
+    const ranked = calculate();
+    if (ranked.length>0) {
+      document.getElementById('statBest').textContent = ranked[0].nama;
+      document.getElementById('dashHighlight').style.display='block';
+      document.getElementById('dashBestName').textContent  = ranked[0].nama;
+      document.getElementById('dashBestScore').textContent = 'Nilai Preferensi: '+ranked[0].vi.toFixed(4);
+    } else {
+      document.getElementById('statBest').textContent = '-';
+      document.getElementById('dashHighlight').style.display='none';
+    }
+    document.getElementById('dashRankTable').innerHTML = ranked.map((r,i)=>
+      `<tr><td style="font-weight:700;color:${i===0?'#d97706':'#64748b'};">${i+1}</td><td style="font-weight:500;">${r.nama}</td><td style="font-weight:700;color:#2563eb;">${r.vi.toFixed(4)}</td></tr>`
+    ).join('');
+    const maxVi = ranked.length ? Math.max(...ranked.map(r=>r.vi)) : 1;
+    document.getElementById('dashChart').innerHTML = ranked.map(r=>{
+      const h = Math.round((r.vi/maxVi)*100);
+      return `<div class="chart-bar-wrap"><div class="chart-bar" style="height:${h}%;"></div><div class="chart-label">${r.nama.split(' ')[0]}</div></div>`;
+    }).join('');
+  }
+
+  // ==================== PERHITUNGAN ====================
+  function renderPerhitungan() {
+    if (siswa.length===0) {
+      document.getElementById('calcEmpty').style.display='block';
+      document.getElementById('calcContent').style.display='none';
+      return;
+    }
+    document.getElementById('calcEmpty').style.display='none';
+    document.getElementById('calcContent').style.display='flex';
+
+    const mins = kriteria.map((_,j) => Math.min(...siswa.map(s=>s.c[j])));
+    const maxs = kriteria.map((_,j) => Math.max(...siswa.map(s=>s.c[j])));
+    const norm = siswa.map(s => s.c.map((v,j) =>
+      kriteria[j].tipe==='cost'?(maxs[j]===mins[j]?1:mins[j]/v):(maxs[j]===0?0:v/maxs[j])
+    ));
+    const vi = norm.map(r => r.reduce((sum,v,j)=>sum+v*kriteria[j].bobot,0));
+
+    const kHead = '<th>Alternatif</th>'+kriteria.map(k=>`<th>${k.kode}</th>`).join('');
+    document.getElementById('step1HeadRow').innerHTML = kHead;
+    document.getElementById('step2HeadRow').innerHTML = kHead;
+
+    document.getElementById('matriksTable').innerHTML = siswa.map((s,i)=>
+      `<tr><td style="font-weight:600;">${s.nama}</td>${s.c.map(v=>`<td>${v}</td>`).join('')}</tr>`
+    ).join('');
+    document.getElementById('normTable').innerHTML = siswa.map((s,i)=>
+      `<tr><td style="font-weight:600;">${s.nama}</td>${norm[i].map(v=>`<td>${v.toFixed(4)}</td>`).join('')}</tr>`
+    ).join('');
+    document.getElementById('sawTable').innerHTML = siswa.map((s,i)=>{
+      const detail = norm[i].map((v,j)=>`(${v.toFixed(2)}×${kriteria[j].bobot})`).join(' + ');
+      return `<tr><td style="font-weight:600;">${s.nama}</td><td style="font-size:11px;color:#64748b;">${detail}</td><td style="font-weight:800;color:#2563eb;">${vi[i].toFixed(4)}</td></tr>`;
+    }).join('');
+  }
+
+  // ==================== HASIL ====================
+  function renderHasil() {
+    const ranked = calculate();
+    if (ranked.length===0) {
+      document.getElementById('hasilEmpty').style.display='block';
+      document.getElementById('hasilContent').style.display='none';
+      return;
+    }
+    document.getElementById('hasilEmpty').style.display='none';
+    document.getElementById('hasilContent').style.display='block';
+
+    const medals=[
+      {bg:'linear-gradient(135deg,#f59e0b,#d97706)',emoji:'🥇'},
+      {bg:'linear-gradient(135deg,#94a3b8,#64748b)',emoji:'🥈'},
+      {bg:'linear-gradient(135deg,#cd7c2f,#92400e)',emoji:'🥉'},
+    ];
+    document.getElementById('hasilBadges').innerHTML = ranked.slice(0,3).map((r,i)=>
+      `<div style="background:${medals[i].bg};border-radius:16px;padding:22px;text-align:center;color:white;box-shadow:0 4px 16px rgba(0,0,0,0.15);">
+        <div style="font-size:32px;margin-bottom:6px;">${medals[i].emoji}</div>
+        <p style="font-size:16px;font-weight:800;margin:0 0 4px;font-family:'Space Grotesk',sans-serif;">${r.nama}</p>
+        <p style="font-size:13px;opacity:.85;margin:0;">Vi = ${r.vi.toFixed(4)}</p>
+        <p style="font-size:11px;opacity:.7;margin:6px 0 0;">Ranking ${i+1}</p>
+      </div>`
+    ).join('');
+
+    const maxVi = ranked[0].vi;
+    document.getElementById('hasilTable').innerHTML = ranked.map((r,i)=>{
+      const pct = Math.round((r.vi/maxVi)*100);
+      const statusHtml = i===0
+        ? '<span style="background:#dcfce7;color:#16a34a;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;">🌟 Utama</span>'
+        : i<3
+        ? '<span style="background:#dbeafe;color:#1d4ed8;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;">Cadangan</span>'
+        : '<span style="color:#94a3b8;font-size:11px;">—</span>';
+      return `<tr>
+        <td style="font-weight:800;color:${i<3?'#d97706':'#64748b'};">#${i+1}</td>
+        <td style="font-weight:600;">${r.nama}</td>
+        <td style="font-weight:700;color:#2563eb;">${r.vi.toFixed(4)}</td>
+        <td style="min-width:100px;"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;"></div></div></td>
+        <td>${statusHtml}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ==================== INIT ====================
+  // Kick off async initialization — shows loading screen while DB opens
+  dbInit().then(() => {
+    renderDynamicFormFields();
+    renderHomeKriteria();
+    updateHomeDbStat();
+    lucide.createIcons();
+  });
+  </script>
+</body>
+</html>
